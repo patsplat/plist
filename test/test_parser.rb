@@ -175,4 +175,32 @@ class TestParser < Test::Unit::TestCase
     assert_kind_of(StringIO, data["Token"])
     assert_equal("\x04\x03Token", data["Token"].read)
   end
+
+  def test_ptag_subclass_registered_after_a_parse_is_recognized
+    # Parse once so that any cached tag patterns are built before the new
+    # element is registered.
+    Plist.parse_xml('<string>warm up</string>')
+    assert_raise(Plist::UnimplementedElementError) do
+      Plist.parse_xml('<shout>hello</shout>')
+    end
+
+    begin
+      Plist.module_eval(<<-RUBY)
+        class PShout < Plist::PTag
+          def to_ruby
+            text.upcase
+          end
+        end
+      RUBY
+
+      assert_equal("HELLO", Plist.parse_xml('<shout>hello</shout>'))
+    ensure
+      Plist::PTag.mappings.delete("shout")
+      Plist.send(:remove_const, :PShout) if Plist.const_defined?(:PShout)
+    end
+
+    assert_raise(Plist::UnimplementedElementError) do
+      Plist.parse_xml('<shout>hello</shout>')
+    end
+  end
 end

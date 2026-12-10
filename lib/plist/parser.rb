@@ -93,23 +93,20 @@ module Plist
     UNIMPLEMENTED_ERROR = 'Unimplemented element. ' \
       'Consider reporting via https://github.com/patsplat/plist/issues'
 
-    def self.start_tag_pattern
-      @start_tag_pattern ||= begin
-        tags = PTag.mappings.keys.join('|')
-        /<(#{tags})([^>]*)>/i
-      end
-    end
-
-    def self.end_tag_pattern
-      @end_tag_pattern ||= begin
-        tags = PTag.mappings.keys.join('|')
+    # The patterns are compiled once per distinct set of registered tags
+    # rather than on every parse. Keying the cache on the tag names (instead
+    # of memoizing unconditionally) keeps PTag subclasses that are defined
+    # after the first parse working.
+    def self.tag_patterns
+      tags = PTag.mappings.keys.join('|')
+      (@tag_patterns ||= {})[tags] ||= [
+        /<(#{tags})([^>]*)>/i,
         /<\/(#{tags})[^>]*>/i
-      end
+      ].freeze
     end
 
     def parse
-      start_tag = self.class.start_tag_pattern
-      end_tag   = self.class.end_tag_pattern
+      start_tag, end_tag = self.class.tag_patterns
 
       require 'strscan'
 
@@ -262,7 +259,7 @@ module Plist
   class PData < PTag
     def to_ruby
       # unpack("m")[0] is equivalent to Base64.decode64
-      data = text.delete(" \t\n\r").unpack("m")[0] unless text.nil?
+      data = text.delete(" \t\r\n\f\v").unpack("m")[0] unless text.nil?
       begin
         return Marshal.load(data) if options[:marshal]
       rescue Exception
