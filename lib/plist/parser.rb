@@ -51,7 +51,7 @@ module Plist
     end
 
     def tag_start(name, attributes)
-      @open.push PTag.mappings[name].new(@options)
+      @open.push PTag.mappings[name.downcase].new(@options)
     end
 
     def text(contents)

@@ -203,4 +203,15 @@ class TestParser < Test::Unit::TestCase
       Plist.parse_xml('<shout>hello</shout>')
     end
   end
+
+  def test_case_insensitive_tag_parsing
+    assert_equal "hello", Plist.parse_xml('<string>hello</string>')
+    assert_equal "hello", Plist.parse_xml('<STRING>hello</STRING>')
+    assert_equal "hello", Plist.parse_xml('<String>hello</String>')
+    assert_equal "hello", Plist.parse_xml('<string>hello</STRING>')
+    assert_equal "hello", Plist.parse_xml('<STRING>hello</string>')
+
+    result = Plist.parse_xml('<dict><KEY>name</KEY><STRING>John</STRING></dict>')
+    assert_equal({"name" => "John"}, result)
+  end
 end
