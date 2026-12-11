@@ -100,8 +100,8 @@ module Plist
     def self.tag_patterns
       tags = PTag.mappings.keys.join('|')
       (@tag_patterns ||= {})[tags] ||= [
-        /<(#{tags})([^>]*)>/i,
-        /<\/(#{tags})[^>]*>/i
+        /<(#{tags})([^>]*)>/,
+        /<\/(#{tags})[^>]*>/
       ].freeze
     end
 

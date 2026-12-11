@@ -203,4 +203,15 @@ class TestParser < Test::Unit::TestCase
       Plist.parse_xml('<shout>hello</shout>')
     end
   end
+
+  # XML is case-sensitive and the plist format uses lower case tags.
+  def test_tags_are_case_sensitive
+    assert_raise(Plist::UnimplementedElementError) do
+      Plist.parse_xml('<STRING>hello</STRING>')
+    end
+
+    assert_raise(Plist::UnimplementedElementError) do
+      Plist.parse_xml('<string>hello</STRING>')
+    end
+  end
 end
