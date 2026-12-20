@@ -2,13 +2,26 @@
 
 === Unreleased
 
-https://github.com/patsplat/plist/compare/v3.7.2...HEAD
+https://github.com/patsplat/plist/compare/v3.7.3...HEAD
 
 * Your contribution here!
 
+=== 3.7.3 (2026-12-19)
+
+https://github.com/patsplat/plist/compare/v3.7.2...v3.7.3
+
 Bug fixes:
 
-* Require `cgi/escape` instead of `cgi` on Ruby 4.0, which removed the `cgi` library and warns when it is required
+* Avoid CGI removal warning on Ruby 4.0 (https://github.com/patsplat/plist/pull/72)
+
+Optimizations:
+
+* Optimize parser and generator for fewer allocations and less regex work (https://github.com/patsplat/plist/pull/70)
+* Remove the `/i` flag from parser tag regexes (https://github.com/patsplat/plist/pull/75)
+
+Housekeeping:
+
+* Add Ruby 4.0 to CI (https://github.com/patsplat/plist/pull/68)
 
 === 3.7.2 (2024-12-26)
 
