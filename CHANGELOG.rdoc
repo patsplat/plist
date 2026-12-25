@@ -4,6 +4,10 @@
 
 https://github.com/patsplat/plist/compare/v3.7.3...HEAD
 
+Bug fixes:
+
+* Write a DateTime in UTC, and leave a given Time unchanged
+
 * Your contribution here!
 
 === 3.7.3 (2026-12-19)

@@ -92,8 +92,10 @@ module Plist
           when true, false
             tag(element, nil, level)
           when Time
-            tag('date', element.utc.strftime('%Y-%m-%dT%H:%M:%SZ'), level)
-          when Date # also catches DateTime
+            tag('date', element.getutc.strftime('%Y-%m-%dT%H:%M:%SZ'), level)
+          when DateTime
+            tag('date', element.new_offset(0).strftime('%Y-%m-%dT%H:%M:%SZ'), level)
+          when Date
             tag('date', element.strftime('%Y-%m-%dT%H:%M:%SZ'), level)
           when String, Symbol, Integer, Float
             tag(element_type(element), CGI.escapeHTML(element.to_s), level)
