@@ -46,6 +46,20 @@ class TestGeneratorBasicTypes < Test::Unit::TestCase
     test_datetime = DateTime.now
 
     assert_equal wrap('date', test_date.strftime('%Y-%m-%dT%H:%M:%SZ')), Plist::Emit.dump(test_date, false).chomp
-    assert_equal wrap('date', test_datetime.strftime('%Y-%m-%dT%H:%M:%SZ')), Plist::Emit.dump(test_datetime, false).chomp
+    assert_equal wrap('date', test_datetime.new_offset(0).strftime('%Y-%m-%dT%H:%M:%SZ')), Plist::Emit.dump(test_datetime, false).chomp
+  end
+
+  def test_datetime_with_offset_is_written_in_utc
+    test_datetime = DateTime.new(2026, 1, 1, 12, 0, 0, '+05:30')
+
+    assert_equal wrap('date', '2026-01-01T06:30:00Z'), Plist::Emit.dump(test_datetime, false).chomp
+    assert_equal test_datetime, Plist.parse_xml(Plist::Emit.dump(test_datetime))
+  end
+
+  def test_time_is_not_changed
+    test_time = Time.new(2026, 1, 1, 12, 0, 0, '+05:30').freeze
+
+    assert_equal wrap('date', '2026-01-01T06:30:00Z'), Plist::Emit.dump(test_time, false).chomp
+    assert_equal 19800, test_time.utc_offset
   end
 end
